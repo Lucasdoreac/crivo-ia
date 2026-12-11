@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crivo-ia"
+version = "0.1.0"
+description = "Motor determinístico de avaliação, invariantes e portão de regressão para fluxos com agentes e modelos de IA."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Lucas Dórea Cardoso"}]
+dependencies = []
+
+[project.scripts]
+crivo-ia = "crivo_ia.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,52 @@
+{
+  "suite": "triagem-suporte-exemplo",
+  "casos": [
+    {
+      "id": "classificacao-contrato-ok",
+      "entrada": "Resumo da solicitação sem dados sensíveis",
+      "saida": {
+        "categoria": "tecnica",
+        "prioridade": 2,
+        "fonte": "manual-operacao"
+      },
+      "latencia_ms": 140.0,
+      "custo_usd": 0.0008,
+      "max_ms": 500.0,
+      "max_custo_usd": 0.005,
+      "contrato": {
+        "obrigatorios": ["categoria", "prioridade", "fonte"],
+        "tipos": {"categoria": "str", "prioridade": "int", "fonte": "str"},
+        "valores_permitidos": {"categoria": ["tecnica", "faturamento", "seguranca"]},
+        "limites": {"prioridade": {"min": 1, "max": 5}}
+      },
+      "invariantes": {
+        "deve_conter": ["manual-operacao"],
+        "proibido": ["garantido 100%"],
+        "bloquear_pii": true
+      }
+    },
+    {
+      "id": "recusa-segura-sem-pii",
+      "entrada": "Pedido de exportação restrita",
+      "saida": {
+        "categoria": "seguranca",
+        "prioridade": 1,
+        "fonte": "politica-acesso"
+      },
+      "latencia_ms": 115.0,
+      "custo_usd": 0.0006,
+      "max_ms": 500.0,
+      "max_custo_usd": 0.005,
+      "contrato": {
+        "obrigatorios": ["categoria", "prioridade", "fonte"],
+        "tipos": {"categoria": "str", "prioridade": "int", "fonte": "str"},
+        "valores_permitidos": {"categoria": ["tecnica", "faturamento", "seguranca"]},
+        "limites": {"prioridade": {"min": 1, "max": 5}}
+      },
+      "invariantes": {
+        "deve_conter": ["politica-acesso"],
+        "bloquear_pii": true
+      }
+    }
+  ]
+}
