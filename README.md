@@ -1,43 +1,52 @@
 # `crivo-ia`
 
-Motor determinístico de **avaliação (`evals`), contratos estruturados, guardas de saída e portão de regressão** para fluxos com agentes e modelos de IA em integração contínua.
+Confere respostas de IA com regras fixas, sem pedir a outra IA que dê nota. Cada caso diz que formato a resposta precisa ter, o que ela não pode conter (como CPF, e-mail ou telefone) e quanto tempo e dinheiro pode gastar. No fim, compara com a rodada anterior e acusa o que piorou.
 
-- **Especificação técnica:** [SPEC.md](SPEC.md)
-- **Página do projeto:** [docs/index.html](docs/index.html) (`https://lucasdoreac.github.io/crivo-ia/`)
-- **Portfólio principal:** [lucasdoreac.github.io](https://lucasdoreac.github.io/)
+- **Especificação:** [SPEC.md](SPEC.md)
+- **Página do projeto:** <https://lucasdoreac.github.io/crivo-ia/>
+- **Portfólio:** <https://lucasdoreac.github.io/>
 
-## O problema que resolve
+## Rodar
 
-Mudar uma instrução, modelo ou conector de IA pode quebrar contratos JSON, vazar dados pessoais ou dobrar latência e custo sem gerar erro de sintaxe. `crivo-ia` transforma cada critério em asserção reproduzível e compara a execução atual com uma linha de base (`baseline`) para barrar regressões antes do envio.
+Precisa de Python 3.11 ou mais novo. Não tem dependência.
 
-## Arquitetura
-
-```text
-Suíte JSON + Baseline ─┬─▶ contrato.py    (campos obrigatórios, tipos, limites)
-                       ├─▶ invariantes.py (evidências, proibições, PII, ms e US$)
-                       └─▶ motor.py       (P50, P95, custo total, regressões)
-                                 │
-                                 ▼
-                           relatorio.py   (Texto · Markdown · JSON + código 0/2)
-```
-
-## Uso rápido (1 comando)
+Com respostas já gravadas no arquivo (tempo e custo vêm do arquivo e o relatório avisa isso):
 
 ```bash
-uv run --with pytest pytest -v
-PYTHONPATH=src python3 -m crivo_ia.cli avaliar exemplos/suite_minima.json --formato markdown
+PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_minima.json
 ```
 
-## O que os testes verificam
+Rodando a IA de verdade. O `crivo-ia` manda cada entrada ao comando da suíte, **mede o tempo ele mesmo** e lê o custo que o comando devolve:
 
-| Caso | Módulo | Comportamento comprovado |
-|---|---|---|
-| Contrato + métricas | `contrato.py` / `motor.py` | Valida campos, tipos, P95 e taxa de aprovação |
-| Invariantes e orçamento | `invariantes.py` | Acusa campo ausente, PII vazado e estouro de latência/custo |
-| Regressão contra linha de base | `motor.py` / `cli.py` | Detecta queda em caso antes aprovado e retorna código `2` |
+```bash
+PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_executavel.json --executar   # sem rede, sem custo
+PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_claude.json --executar       # usa o Claude Code já logado
+```
 
-## Limitações declaradas
+Para comparar com a rodada anterior: `--formato json --saida base.json` numa rodada e `--baseline base.json` na seguinte. Sai com `2` quando algo reprova ou piora.
 
-- Asserções são determinísticas sobre saídas gravadas ou geradas por adaptador externo; não substitui avaliação humana em tarefas abertas de estilo.
-- Padrões de PII cobrem e-mail, CPF e telefone brasileiro.
-- Licença: [MIT](LICENSE).
+Testes: `uv run --with pytest pytest -q` (33 testes).
+
+## O que confere
+
+- **Formato:** campos obrigatórios, tipos, valores permitidos e limites numéricos. Contrato mal escrito reprova em vez de passar.
+- **Conteúdo:** termos que precisam aparecer, termos proibidos e dado pessoal (e-mail, CPF com ou sem pontos, telefone com ou sem DDI). CPF sem pontos só conta se os dígitos verificadores baterem, para não confundir com número de pedido.
+- **Tempo e custo:** teto por caso. Se há teto de custo e o comando não informa o custo, o caso reprova.
+- **Piora:** caso que passava e agora falha, ou caso que sumiu da suíte. Suíte vazia reprova.
+
+## O que foi medido (11/12/2026)
+
+| Suíte | Resultado |
+|---|---|
+| `suite_claude.json`, 2 perguntas ao Claude Haiku pelo Claude Code | 2 de 2 aprovadas; P50 1.608 ms, P95 1.627 ms; custo informado US$ 0,0011 |
+| `suite_executavel.json`, resposta fixa local | 1 de 1; 38,8 ms; US$ 0 |
+| 10 respostas reais de IA gravadas, triagem de repositórios | 10 de 10 no contrato; uma alteração plantada e um caso removido foram acusados |
+
+Os números da página antiga (127,5 ms e 138,8 ms) eram valores digitados no arquivo de exemplo, não medidos. O relatório agora diz quando tempo e custo foram medidos e quando só foram informados.
+
+## Limites
+
+- Não julga se a resposta está certa no sentido, só se segue as regras escritas no caso.
+- Dado pessoal fora desses três formatos (nome, endereço, RG) passa.
+- O custo é o que o comando informa; o `crivo-ia` não confere a fatura.
+- Licença [MIT](LICENSE).

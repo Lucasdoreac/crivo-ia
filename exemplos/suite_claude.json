@@ -1,0 +1,13 @@
+{
+  "suite": "triagem-claude",
+  "executor": {
+    "comando": ["claude", "-p", "--model", "haiku", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"],
+    "saida_campo": "result", "custo_campo": "total_cost_usd", "limite_s": 60
+  },
+  "casos": [
+    {"id": "acesso", "entrada": "Responda só com um objeto JSON, sem cercas, com a chave categoria (tecnica ou faturamento). Pedido: não consigo entrar na minha conta.", "max_ms": 20000, "max_custo_usd": 0.02,
+     "contrato": {"obrigatorios": ["categoria"], "valores_permitidos": {"categoria": ["tecnica"]}}, "invariantes": {"bloquear_pii": true}},
+    {"id": "cobranca", "entrada": "Responda só com um objeto JSON, sem cercas, com a chave categoria (tecnica ou faturamento). Pedido: fui cobrado duas vezes este mês.", "max_ms": 20000, "max_custo_usd": 0.02,
+     "contrato": {"obrigatorios": ["categoria"], "valores_permitidos": {"categoria": ["faturamento"]}}, "invariantes": {"bloquear_pii": true}}
+  ]
+}

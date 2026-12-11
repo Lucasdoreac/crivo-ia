@@ -14,11 +14,13 @@ class CasoAvaliacao:
     entrada: str
     saida: Any
     latencia_ms: float
-    custo_usd: float
+    custo_usd: float | None
     contrato: dict[str, Any] = field(default_factory=dict)
     invariantes: dict[str, Any] = field(default_factory=dict)
     max_ms: float | None = None
     max_custo_usd: float | None = None
+    medido: bool = False
+    erro: str = ""
 
 
 @dataclass(frozen=True)
@@ -29,7 +31,8 @@ class ResultadoCaso:
     aprovado: bool
     falhas: list[str]
     latencia_ms: float
-    custo_usd: float
+    custo_usd: float | None
+    medido: bool = False
 
     def para_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -48,13 +51,19 @@ class RelatorioAvaliacao:
     regressoes: list[str] = field(default_factory=list)
 
     @property
+    def origem(self) -> str:
+        """Diz se tempo e custo foram medidos agora ou copiados do arquivo da suíte."""
+        return "medidos nesta execução" if self.resultados and all(r.medido for r in self.resultados) else "informados no arquivo, não medidos"
+
+    @property
     def aprovado(self) -> bool:
-        return len(self.regressoes) == 0 and all(r.aprovado for r in self.resultados)
+        return bool(self.resultados) and len(self.regressoes) == 0 and all(r.aprovado for r in self.resultados)
 
     def para_dict(self) -> dict[str, Any]:
         return {
             "suite": self.suite,
             "aprovado": self.aprovado,
+            "tempo_e_custo": self.origem,
             "total_casos": len(self.resultados),
             "aprovados": sum(1 for r in self.resultados if r.aprovado),
             "taxa_aprovacao": round(self.taxa_aprovacao, 4),

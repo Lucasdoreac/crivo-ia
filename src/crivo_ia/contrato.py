@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 MAPA_TIPOS: dict[str, type | tuple[type, ...]] = {
@@ -34,10 +35,11 @@ def validar_contrato(saida: Any, contrato: dict[str, Any]) -> list[str]:
             continue
         py_tipo = MAPA_TIPOS.get(str(esperado))
         if py_tipo is None:
+            falhas.append(f"O contrato pede um tipo desconhecido em '{campo}': {esperado}.")
             continue
         valor = saida[campo]
-        if esperado == "int" and isinstance(valor, bool):
-            falhas.append(f"Campo '{campo}' deve ser int, não bool.")
+        if esperado in {"int", "float"} and isinstance(valor, bool):
+            falhas.append(f"Campo '{campo}' deve ser {esperado}, não bool.")
         elif not isinstance(valor, py_tipo):
             falhas.append(f"Campo '{campo}' esperado como {esperado}, recebido {type(valor).__name__}.")
 
@@ -48,7 +50,10 @@ def validar_contrato(saida: Any, contrato: dict[str, Any]) -> list[str]:
 
     limites = contrato.get("limites", {})
     for campo, regra in limites.items():
-        if campo not in saida or not isinstance(saida[campo], (int, float)):
+        if campo not in saida or saida[campo] is None:
+            continue
+        if isinstance(saida[campo], bool) or not isinstance(saida[campo], (int, float)) or not math.isfinite(saida[campo]):
+            falhas.append(f"Campo '{campo}' tem limite e precisa ser um número finito.")
             continue
         val = float(saida[campo])
         if "min" in regra and val < float(regra["min"]):

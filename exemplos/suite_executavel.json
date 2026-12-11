@@ -1,0 +1,8 @@
+{
+  "suite": "triagem-executada",
+  "executor": {"comando": ["python3", "exemplos/resposta_fixa.py"], "saida_campo": "resposta", "custo_campo": "custo", "limite_s": 10},
+  "casos": [
+    {"id": "senha-esquecida", "entrada": "Não consigo entrar na minha conta.", "max_ms": 5000, "max_custo_usd": 0.01,
+     "contrato": {"obrigatorios": ["categoria"], "valores_permitidos": {"categoria": ["tecnica", "faturamento"]}}, "invariantes": {"bloquear_pii": true}}
+  ]
+}
