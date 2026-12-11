@@ -25,7 +25,9 @@ PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_claude.json --executar
 
 Para comparar com a rodada anterior: `--formato json --saida base.json` numa rodada e `--baseline base.json` na seguinte. Sai com `2` quando algo reprova ou piora.
 
-Testes: `uv run --with pytest pytest -q` (33 testes).
+Testes: `uv run --with pytest pytest -q` (44 testes em 11/12/2026).
+
+A rotina diária `./provas/rodar.sh` roda os testes e as provas sem rede. Em 11/12/2026, o crivo julgou quatro entregas da demonstração do Harness² e acusou as quatro pioras plantadas. Consulte os [pré-requisitos e o exemplo de uso](docs/HARNESS2.md).
 
 ## O que confere
 

@@ -20,7 +20,7 @@ suíte JSON ─▶ coleta.py (com --executar: roda o comando, mede o tempo, lê 
 
 ## 3. Requisitos e testes que os provam
 
-Todos os testes ficam em `tests/test_crivo.py`.
+Os testes do núcleo ficam em `tests/test_crivo.py`.
 
 | Código | Requisito | Teste |
 |---|---|---|
@@ -54,3 +54,7 @@ Todos os testes ficam em `tests/test_crivo.py`.
 
 - Projeto: <https://lucasdoreac.github.io/crivo-ia/>
 - Portfólio: <https://lucasdoreac.github.io/trabalho/crivo-ia/>
+
+## 8. Integração com Harness²
+
+Em 11/12/2026, `tests/test_harness2.py` cobriu formato, dado pessoal, limites, medidas ausentes ou inválidas, entrega ausente e seleção incompleta. O juiz conta um critério por grupo de regras. A comparação lista por base cada critério que passou a falhar. Na demonstração oficial, as quatro seleções passaram e as quatro alterações plantadas foram detectadas. A rotina completa passou com 44 testes. [Detalhes e reprodução](docs/HARNESS2.md).
