@@ -1,0 +1,97 @@
+{
+ "titulo": "crivo-ia",
+ "etiqueta": "IA · Conferência de respostas",
+ "endereco": "https://lucasdoreac.github.io/crivo-ia/",
+ "resumo": "Confere respostas de IA com regras fixas: formato, dado pessoal, tempo e custo. Compara com a rodada anterior e acusa o que piorou.",
+ "descricao": "Confere respostas de IA com regras fixas e acusa o que piorou desde a rodada anterior.",
+ "acoes": [
+  {
+   "texto": "Abrir repositório",
+   "url": "https://github.com/Lucasdoreac/crivo-ia"
+  },
+  {
+   "texto": "Ver no portfólio",
+   "url": "https://lucasdoreac.github.io/trabalho/crivo-ia/"
+  }
+ ],
+ "numeros": [
+  {
+   "valor": "1,6 s",
+   "texto": "Tempo mediano de resposta do Claude Haiku em 2 perguntas, medido pelo próprio crivo-ia; 2 de 2 aprovadas.",
+   "prova": "exemplos/suite_claude.json --executar",
+   "data": "2026-12-11"
+  },
+  {
+   "valor": "US$ 0,0011",
+   "texto": "Custo das 2 perguntas, informado pelo Claude Code.",
+   "prova": "campo total_cost_usd",
+   "data": "2026-12-11"
+  },
+  {
+   "valor": "9 de 9",
+   "texto": "Casos de dado pessoal certos: 7 acusados, incluindo CPF válido sem pontos e telefone com +55, e 2 números comuns ignorados.",
+   "prova": "provas/dados_pessoais.py",
+   "data": "2026-12-11"
+  }
+ ],
+ "titulo_cartoes": "O que confere",
+ "cartoes": [
+  {
+   "titulo": "Formato",
+   "texto": "Campos obrigatórios, tipos, valores permitidos e limites. Contrato mal escrito reprova em vez de passar."
+  },
+  {
+   "titulo": "Conteúdo",
+   "texto": "Termos exigidos e proibidos, e-mail, CPF e telefone. CPF sem pontos só conta se os dígitos verificadores baterem."
+  },
+  {
+   "titulo": "Piora",
+   "texto": "Caso que passava e agora falha, caso que sumiu e suíte vazia reprovam. Sai com código 2 para travar a integração."
+  }
+ ],
+ "afirmacoes": [
+  {
+   "texto": "Mede tempo e custo",
+   "estado": "provado",
+   "prova": "Com --executar, roda o comando e mede o tempo; o custo vem do que o comando informa. Sem --executar, o relatório avisa que os números foram só informados.",
+   "data": "2026-12-11"
+  },
+  {
+   "texto": "Acusa piora",
+   "estado": "provado",
+   "prova": "Uma resposta alterada e um caso removido das 10 respostas reais foram acusados.",
+   "data": "2026-12-11"
+  },
+  {
+   "texto": "Acha dado pessoal",
+   "estado": "parcial",
+   "prova": "E-mail, CPF e telefone. Nome, endereço e RG passam.",
+   "data": "2026-12-11"
+  },
+  {
+   "texto": "Sabe se a resposta está certa",
+   "estado": "não provado",
+   "prova": "Só aplica as regras escritas no caso; não julga o sentido.",
+   "data": "2026-12-11"
+  },
+  {
+   "texto": "P95 de 138,8 ms (página antiga)",
+   "estado": "falso",
+   "prova": "Era um valor digitado no arquivo de exemplo, não uma medição.",
+   "data": "2026-12-11"
+  }
+ ],
+ "fontes": [
+  {
+   "nome": "Claude Code, referência da linha de comando",
+   "url": "https://code.claude.com/docs/en/cli-reference",
+   "data": "2026-12-11"
+  },
+  {
+   "nome": "Código e testes",
+   "url": "https://github.com/Lucasdoreac/crivo-ia",
+   "data": "2026-12-11"
+  }
+ ],
+ "comando": "PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_executavel.json --executar\nuv run --with pytest pytest -q"
+}

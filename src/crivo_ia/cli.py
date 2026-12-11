@@ -17,11 +17,16 @@ def main(argv: list[str] | None = None) -> int:
     av = sub.add_parser("avaliar", help="Executa a suíte de avaliação.")
     av.add_argument("suite", type=Path, help="Arquivo JSON da suíte.")
     av.add_argument("--baseline", type=Path, help="Relatório JSON anterior para detectar regressão.")
+    av.add_argument("--executar", action="store_true", help="Roda o comando da suíte e mede tempo e custo.")
     av.add_argument("--formato", choices=("texto", "markdown", "json"), default="texto")
     av.add_argument("--saida", type=Path, help="Arquivo de saída opcional.")
 
     args = parser.parse_args(argv)
-    rel = avaliar_suite(args.suite, baseline_caminho=args.baseline)
+    try:
+        rel = avaliar_suite(args.suite, baseline_caminho=args.baseline, executar=args.executar)
+    except (ValueError, KeyError, OSError) as exc:
+        print(f"Suíte inválida: {exc}", file=sys.stderr)
+        return 1
     texto = serializar_relatorio(rel, args.formato)
 
     if args.saida:

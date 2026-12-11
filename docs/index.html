@@ -4,175 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>crivo-ia · Avaliação determinística e portão de regressão para IA</title>
-  <meta name="description" content="Motor determinístico de avaliação, validação de contratos estruturados, guardas de PII, controle de custo/latência e regressão em CI.">
+  <title>crivo-ia · Hako</title>
+  <meta name="description" content="Confere respostas de IA com regras fixas e acusa o que piorou desde a rodada anterior.">
+  <meta property="og:title" content="crivo-ia · Hako">
+  <meta property="og:description" content="Confere respostas de IA com regras fixas e acusa o que piorou desde a rodada anterior.">
+  <meta property="og:image" content="https://lucasdoreac.github.io/og/home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://lucasdoreac.github.io/crivo-ia/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
   <style>
-    :root {
-      color-scheme: light dark;
-      --chao: light-dark(#ecefea, #0c0f0e);
-      --cartao: light-dark(#e1e6df, #141917);
-      --tinta: light-dark(#101412, #ecefea);
-      --apagado: light-dark(#3d453f, #b4beb7);
-      --linha: light-dark(rgba(16, 20, 18, 0.16), rgba(236, 239, 234, 0.16));
-      --acento: light-dark(#b82018, #ff6358);
-      --ok: light-dark(#14633d, #55d492);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    h1.display-titulo { margin-bottom: 1rem; }
+    @media (max-width: 640px) {
+      .tabela-wrapper thead { position: absolute; left: -9999px; }
+      .tabela-wrapper table, .tabela-wrapper tbody, .tabela-wrapper tr, .tabela-wrapper td { display: block; width: 100%; min-width: 0; }
+      .tabela-wrapper tr { padding: 1rem; border-bottom: 1px solid var(--linha); }
+      .tabela-wrapper td { padding: .15rem 0; border: 0; }
+      .tabela-wrapper td:first-child { font-weight: 600; }
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --chao: #0c0f0e; --cartao: #141917; --tinta: #ecefea;
-        --apagado: #b4beb7; --linha: rgba(236, 239, 234, 0.16);
-        --acento: #ff6358; --ok: #55d492;
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--chao); color: var(--tinta); font: 1rem/1.6 var(--sans); }
-    a { color: inherit; }
-    :where(a, button):focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
-    .pular { position: absolute; left: -9999px; }
-    .pular:focus { position: fixed; left: 1rem; top: 1rem; padding: .6rem .9rem; background: var(--tinta); color: var(--chao); z-index: 20; }
-    .casca { width: min(70rem, 100% - 2rem); margin: 0 auto; }
-    header { border-bottom: 1px solid var(--linha); padding: 1rem 0; }
-    .topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; }
-    .marca { font-weight: 800; text-decoration: none; letter-spacing: -.01em; }
-    .marca span { color: var(--acento); }
-    nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9375rem; }
-    nav a { text-decoration: none; border-bottom: 1px solid transparent; min-block-size: 28px; display: inline-flex; align-items: center; }
-    nav a:hover { border-bottom-color: var(--acento); }
-    main { padding: 3rem 0 4rem; }
-    .etiqueta { font: 600 .8125rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--acento); margin: 0 0 .75rem; }
-    h1 { font-size: clamp(2.1rem, 1.3rem + 3.6vw, 4.2rem); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 1rem; }
-    .resumo { max-width: 60ch; font-size: 1.125rem; color: var(--apagado); margin: 0 0 1.75rem; }
-    .acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2.5rem; }
-    .botao { display: inline-flex; align-items: center; gap: .4rem; padding: .75rem 1.15rem; border: 1.5px solid var(--tinta); text-decoration: none; font-weight: 700; min-block-size: 44px; }
-    .botao--principal { background: var(--tinta); color: var(--chao); }
-    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin: 2rem 0; }
-    .bloco { background: var(--cartao); border: 1px solid var(--linha); padding: 1.25rem; }
-    .bloco h2 { margin: 0 0 .5rem; font-size: 1.0625rem; }
-    .bloco p { margin: 0; color: var(--apagado); font-size: .9375rem; }
-    pre { background: var(--cartao); border: 1px solid var(--linha); padding: 1rem 1.15rem; overflow-x: auto; font: .875rem/1.55 var(--mono); }
-    .simulador { background: var(--cartao); border: 1px solid var(--linha); padding: 1.5rem; margin: 2.5rem 0; }
-    .botoes-caso { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
-    .caso-btn { background: transparent; color: var(--tinta); border: 1px solid var(--linha); padding: .5rem .85rem; font: 600 .875rem/1.2 var(--mono); cursor: pointer; min-block-size: 40px; }
-    .caso-btn[aria-pressed="true"] { background: var(--tinta); color: var(--chao); border-color: var(--tinta); }
-    .saida-sim { border-top: 1px solid var(--linha); padding-top: 1rem; font-family: var(--mono); font-size: .875rem; }
-    .estado-ok { color: var(--ok); font-weight: 700; }
-    .estado-erro { color: var(--acento); font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .9375rem; }
-    th, td { text-align: left; padding: .65rem .75rem; border-bottom: 1px solid var(--linha); vertical-align: top; }
-    th { font: 700 .8125rem/1.3 var(--mono); text-transform: uppercase; color: var(--apagado); }
-    .tabela-rolagem { overflow-x: auto; }
-    footer { border-top: 1px solid var(--linha); padding: 2rem 0; color: var(--apagado); font-size: .9375rem; }
   </style>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-  <header>
-    <div class="casca topo">
-      <a class="marca" href="https://lucasdoreac.github.io/">Hako <span>·</span> Segurança digital, IA e Sistemas</a>
-      <nav aria-label="Navegação do projeto">
-        <a href="https://lucasdoreac.github.io/">Portfólio principal</a>
-        <a href="https://lucasdoreac.github.io/cv/">Currículo</a>
-        <a href="https://github.com/Lucasdoreac/crivo-ia">Código no GitHub</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="conteudo" tabindex="-1" class="casca">
-    <p class="etiqueta">Engenharia de IA · Avaliação e portão de regressão</p>
-    <h1>crivo-ia</h1>
-    <p class="resumo">Motor determinístico de avaliação contínua para fluxos com agentes e modelos de IA. Verifica contratos estruturados, bloqueia vazamento de dados pessoais, controla latência P95 e custo, e barra regressões contra a linha de base.</p>
-
-    <div class="acoes">
-      <a class="botao botao--principal" href="https://github.com/Lucasdoreac/crivo-ia">Abrir repositório</a>
-      <a class="botao" href="https://lucasdoreac.github.io/trabalho/crivo-ia/">Ver estudo no portfólio</a>
-      <a class="botao" href="https://lucasdoreac.github.io/#contato">Contratar ou conversar</a>
-    </div>
-
-    <div class="grade">
-      <article class="bloco">
-        <h2>Contratos estritos</h2>
-        <p>Exige campos obrigatórios, tipos exatos, listas de valores permitidos e intervalos numéricos antes de aceitar a saída.</p>
-      </article>
-      <article class="bloco">
-        <h2>Invariantes e orçamento</h2>
-        <p>Impede vazamento de e-mail, CPF e telefone, exige citação de fonte e trava estouro de latência (ms) e custo.</p>
-      </article>
-      <article class="bloco">
-        <h2>Comparação com linha de base</h2>
-        <p>Compara cada execução com o histórico aprovado e interrompe a integração se qualquer caso antes verde falhar.</p>
-      </article>
-    </div>
-
-    <section class="simulador" aria-labelledby="sim-t">
-      <h2 id="sim-t">Simulação do portão de avaliação (dados fictícios)</h2>
-      <p>Alterne entre cenários de resposta de um agente de triagem para ver a decisão do crivo.</p>
-      <div class="botoes-caso">
-        <button type="button" class="caso-btn" data-caso="aprovado" aria-pressed="true">1. Suíte conforme</button>
-        <button type="button" class="caso-btn" data-caso="regressao" aria-pressed="false">2. Regressão + PII</button>
-      </div>
-      <div class="saida-sim" id="saida-sim" aria-live="polite"></div>
-    </section>
-
-    <section aria-labelledby="metricas-t">
-      <h2 id="metricas-t">Saída medida na suíte mínima do repositório</h2>
-      <div class="tabela-rolagem">
-        <table>
-          <caption>Execução real de exemplos/suite_minima.json</caption>
-          <thead>
-            <tr><th scope="col">Métrica</th><th scope="col">Resultado</th><th scope="col">Significado no portão</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Taxa de aprovação</td><td>100,0% (2 de 2 casos)</td><td>Nenhum contrato ou invariante violado</td></tr>
-            <tr><td>Latência P50 / P95</td><td>127,5 ms / 138,8 ms</td><td>Abaixo do teto de 500,0 ms por caso</td></tr>
-            <tr><td>Custo acumulado</td><td>US$ 0,001400</td><td>Dentro do orçamento previsto em CI</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="uso-t">
-      <h2 id="uso-t">Executar em 1 comando</h2>
-      <pre><code>uv run --with pytest pytest -v
-PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_minima.json --formato markdown</code></pre>
-    </section>
+  <header class="topo"><div class="casca topo-inner">
+    <a class="marca" href="https://lucasdoreac.github.io/"><span>Hako</span><span class="marca-funcao">Segurança digital · IA · Sistemas</span></a>
+    <nav aria-label="Navegação principal"><ul class="menu"><li><a href="https://lucasdoreac.github.io/#projetos">Projetos</a></li><li><a href="https://lucasdoreac.github.io/cv/">Currículo</a></li></ul><details class="menu-movel"><summary>Menu</summary><ul><li><a href="https://lucasdoreac.github.io/#projetos">Projetos</a></li><li><a href="https://lucasdoreac.github.io/cv/">Currículo</a></li></ul></details></nav>
+  </div></header>
+  <main id="conteudo" tabindex="-1">
+    <section class="secao secao--primeira"><div class="casca">
+      <p class="etiqueta">IA · Conferência de respostas</p>
+      <h1 class="display-titulo">crivo-ia<span>.</span></h1>
+      <p class="subtitulo">Confere respostas de IA com regras fixas: formato, dado pessoal, tempo e custo. Compara com a rodada anterior e acusa o que piorou.</p>
+      <div class="acoes"><a class="botao botao--principal" href="https://github.com/Lucasdoreac/crivo-ia">Abrir repositório</a><a class="botao" href="https://lucasdoreac.github.io/trabalho/crivo-ia/">Ver no portfólio</a></div>
+      <div class="metricas"><div class="metrica"><p class="metrica-num">1,6 s</p><p class="metrica-desc">Tempo mediano de resposta do Claude Haiku em 2 perguntas, medido pelo próprio crivo-ia; 2 de 2 aprovadas. Medido em 11/12/2026.</p></div><div class="metrica"><p class="metrica-num">US$ 0,0011</p><p class="metrica-desc">Custo das 2 perguntas, informado pelo Claude Code. Medido em 11/12/2026.</p></div><div class="metrica"><p class="metrica-num">9 de 9</p><p class="metrica-desc">Casos de dado pessoal certos: 7 acusados, incluindo CPF válido sem pontos e telefone com +55, e 2 números comuns ignorados. Medido em 11/12/2026.</p></div></div>
+    </div></section>
+    <section class="secao"><div class="casca"><p class="etiqueta">O que faz</p><h2>O que confere</h2><div class="grade-3"><article class="cartao"><h3>Formato</h3><p>Campos obrigatórios, tipos, valores permitidos e limites. Contrato mal escrito reprova em vez de passar.</p></article><article class="cartao"><h3>Conteúdo</h3><p>Termos exigidos e proibidos, e-mail, CPF e telefone. CPF sem pontos só conta se os dígitos verificadores baterem.</p></article><article class="cartao"><h3>Piora</h3><p>Caso que passava e agora falha, caso que sumiu e suíte vazia reprovam. Sai com código 2 para travar a integração.</p></article></div></div></section><section class="secao"><div class="casca"><p class="etiqueta">Conferência</p><h2>O que está provado</h2><div class="tabela-wrapper" tabindex="0" role="region" aria-label="Afirmações e provas"><table><thead><tr><th scope="col">Afirmação</th><th scope="col">Estado</th><th scope="col">Como foi testada</th><th scope="col">Data</th></tr></thead><tbody><tr><td>Mede tempo e custo</td><td><strong>Provado</strong></td><td>Com --executar, roda o comando e mede o tempo; o custo vem do que o comando informa. Sem --executar, o relatório avisa que os números foram só informados.</td><td>11/12/2026</td></tr><tr><td>Acusa piora</td><td><strong>Provado</strong></td><td>Uma resposta alterada e um caso removido das 10 respostas reais foram acusados.</td><td>11/12/2026</td></tr><tr><td>Acha dado pessoal</td><td><strong>Parcial</strong></td><td>E-mail, CPF e telefone. Nome, endereço e RG passam.</td><td>11/12/2026</td></tr><tr><td>Sabe se a resposta está certa</td><td><strong>Não provado</strong></td><td>Só aplica as regras escritas no caso; não julga o sentido.</td><td>11/12/2026</td></tr><tr><td>P95 de 138,8 ms (página antiga)</td><td><strong>Falso</strong></td><td>Era um valor digitado no arquivo de exemplo, não uma medição.</td><td>11/12/2026</td></tr></tbody></table></div></div></section><section class="secao"><div class="casca"><p class="etiqueta">Pesquisa</p><h2>Fontes</h2><ul><li><a href="https://code.claude.com/docs/en/cli-reference">Claude Code, referência da linha de comando</a>, lida em 11/12/2026</li><li><a href="https://github.com/Lucasdoreac/crivo-ia">Código e testes</a>, lida em 11/12/2026</li></ul></div></section>
+    <section class="secao"><div class="casca"><p class="etiqueta">Uso</p><h2>Rodar no seu computador</h2><pre><code>PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_executavel.json --executar
+uv run --with pytest pytest -q</code></pre></div></section>
   </main>
-
-  <footer>
-    <div class="casca">
-      Lucas Dórea Cardoso (Hako) · <a href="https://lucasdoreac.github.io/">Portfólio principal</a> · <a href="https://lucasdoreac.github.io/cv/">Currículo</a> · Licença MIT
-    </div>
-  </footer>
-
-  <script>
-    const cenarios = {
-      aprovado: {
-        estado: "APROVADO (código 0)",
-        classe: "estado-ok",
-        linhas: [
-          "Aprovação: 100.0% | Latência P50/P95: 127.5/138.8 ms | Custo: US$ 0.001400",
-          "[OK] classificacao-contrato-ok · [OK] recusa-segura-sem-pii"
-        ]
-      },
-      regressao: {
-        estado: "BLOQUEADO (código 2)",
-        classe: "estado-erro",
-        linhas: [
-          "! REGRESSÃO: Taxa de aprovação caiu de 100.0% para 50.0%.",
-          "[FALHA] c-ruim -> Campo obrigatório ausente: 'fonte'; Vazamento de dado pessoal (e-mail); Latência 950.0 ms excede teto de 300.0 ms."
-        ]
-      }
-    };
-    const botoes = [...document.querySelectorAll(".caso-btn")];
-    const saida = document.getElementById("saida-sim");
-    function render(chave) {
-      const c = cenarios[chave];
-      saida.innerHTML = `<p class="${c.classe}">${c.estado}</p>` + c.linhas.map(l => `<p>${l}</p>`).join("");
-      botoes.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.caso === chave)));
-    }
-    botoes.forEach(b => b.addEventListener("click", () => render(b.dataset.caso)));
-    render("aprovado");
-  </script>
+  <footer class="rodape"><div class="casca rodape-inner"><span>Lucas Dórea Cardoso (Hako) · <a href="https://lucasdoreac.github.io/">Portfólio</a> · <a href="https://wa.me/5561993580909?text=Ol%C3%A1%2C%20Hako%21%20Vim%20pela%20p%C3%A1gina%20de%20um%20projeto.">WhatsApp</a></span></div></footer>
 </body>
 </html>

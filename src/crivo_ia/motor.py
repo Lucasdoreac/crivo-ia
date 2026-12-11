@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .coleta import coletar
 from .contrato import validar_contrato
 from .invariantes import verificar_invariantes
 from .modelos import CasoAvaliacao, RelatorioAvaliacao, ResultadoCaso
@@ -27,7 +28,7 @@ def percentil(valores: list[float], p: float) -> float:
     return ordenados[baixo] + (ordenados[alto] - ordenados[baixo]) * (pos - baixo)
 
 
-def carregar_suite(caminho: Path) -> tuple[str, list[CasoAvaliacao]]:
+def carregar_suite(caminho: Path) -> tuple[str, list[CasoAvaliacao], dict[str, Any]]:
     """Lê um arquivo JSON de suíte de avaliação."""
     bruto = json.loads(caminho.read_text(encoding="utf-8"))
     nome = str(bruto.get("suite", caminho.stem))
@@ -39,14 +40,17 @@ def carregar_suite(caminho: Path) -> tuple[str, list[CasoAvaliacao]]:
                 entrada=str(item.get("entrada", "")),
                 saida=item.get("saida"),
                 latencia_ms=float(item.get("latencia_ms", 0.0)),
-                custo_usd=float(item.get("custo_usd", 0.0)),
+                custo_usd=float(item["custo_usd"]) if item.get("custo_usd") is not None else None,
                 contrato=dict(item.get("contrato", {})),
                 invariantes=dict(item.get("invariantes", {})),
                 max_ms=float(item["max_ms"]) if item.get("max_ms") is not None else None,
                 max_custo_usd=float(item["max_custo_usd"]) if item.get("max_custo_usd") is not None else None,
             )
         )
-    return nome, casos
+    ids = [c.id for c in casos]
+    if len(set(ids)) != len(ids):
+        raise ValueError("A suíte repete o id de um caso.")
+    return nome, casos, dict(bruto.get("executor", {}))
 
 
 def detectar_regressoes(
@@ -68,16 +72,22 @@ def detectar_regressoes(
         if anteriores.get(r.id) is True and not r.aprovado:
             regressoes.append(f"Regressão no caso '{r.id}': estava aprovado no baseline e falhou.")
 
+    atuais = {r.id for r in resultados}
+    for sumido in sorted(i for i, ok in anteriores.items() if ok and i not in atuais):
+        regressoes.append(f"O caso '{sumido}' estava aprovado na linha de base e saiu da suíte.")
+
     return regressoes
 
 
-def avaliar_suite(caminho: Path, baseline_caminho: Path | None = None) -> RelatorioAvaliacao:
+def avaliar_suite(caminho: Path, baseline_caminho: Path | None = None, executar: bool = False) -> RelatorioAvaliacao:
     """Executa todos os casos da suíte e compara contra baseline opcional."""
-    nome, casos = carregar_suite(caminho)
+    nome, casos, executor = carregar_suite(caminho)
     resultados: list[ResultadoCaso] = []
 
     for caso in casos:
-        falhas = validar_contrato(caso.saida, caso.contrato)
+        if executar:
+            caso = coletar(caso, executor)
+        falhas = [caso.erro] if caso.erro else validar_contrato(caso.saida, caso.contrato)
         falhas.extend(
             verificar_invariantes(
                 caso.saida,
@@ -95,6 +105,7 @@ def avaliar_suite(caminho: Path, baseline_caminho: Path | None = None) -> Relato
                 falhas=falhas,
                 latencia_ms=caso.latencia_ms,
                 custo_usd=caso.custo_usd,
+                medido=caso.medido,
             )
         )
 
@@ -102,7 +113,7 @@ def avaliar_suite(caminho: Path, baseline_caminho: Path | None = None) -> Relato
     aprovados = sum(1 for r in resultados if r.aprovado)
     taxa = (aprovados / total) if total else 0.0
     latencias = [r.latencia_ms for r in resultados]
-    custo_total = sum(r.custo_usd for r in resultados)
+    custo_total = sum(r.custo_usd or 0.0 for r in resultados)
 
     baseline = json.loads(baseline_caminho.read_text(encoding="utf-8")) if baseline_caminho else None
     regressoes = detectar_regressoes(resultados, taxa, baseline)
