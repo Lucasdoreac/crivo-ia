@@ -8,8 +8,21 @@ version = "0.1.0"
 description = "Motor determinístico de avaliação, invariantes e portão de regressão para fluxos com agentes e modelos de IA."
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
-authors = [{name = "Lucas Dórea Cardoso"}]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "lucasdoreac"}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+]
+urls = {Homepage = "https://lucasdoreac.github.io/crivo-ia/", Repository = "https://github.com/Lucasdoreac/crivo-ia", Issues = "https://github.com/Lucasdoreac/crivo-ia/issues"}
 dependencies = []
 
 [project.scripts]
