@@ -27,7 +27,7 @@ Para comparar com a rodada anterior: `--formato json --saida base.json` numa rod
 
 Testes: `uv run --with pytest pytest -q` (44 testes em 11/12/2026).
 
-A rotina diária `./provas/rodar.sh` roda os testes e as provas sem rede. Em 11/12/2026, o crivo julgou quatro entregas da demonstração do Harness² e acusou as quatro pioras plantadas. Consulte os [pré-requisitos e o exemplo de uso](docs/HARNESS2.md).
+A rotina diária `./provas/rodar.sh` roda os testes e as provas sem rede. Para a prova Harness², precisa também do checkout da revisão `6868817518876de8fd170c6a8354daca273b6191` em `/private/tmp/harness2-crivo-ia`, ou de `HARNESS2_SRC` apontando para essa revisão. Consulte os [pré-requisitos e o exemplo de uso](docs/HARNESS2.md).
 
 ## O que confere
 
@@ -36,7 +36,9 @@ A rotina diária `./provas/rodar.sh` roda os testes e as provas sem rede. Em 11/
 - **Tempo e custo:** teto por caso. Se há teto de custo e o comando não informa o custo, o caso reprova.
 - **Piora:** caso que passava e agora falha, ou caso que sumiu da suíte. Suíte vazia reprova.
 
-## O que foi medido (11/12/2026)
+## Medições registradas (11/12/2026)
+
+Estes são resultados históricos. A tabela abaixo não representa uma nova medição desta revisão; a repetição local atual está registrada em `docs/reproducao-2026-12-22.md`.
 
 | Suíte | Resultado |
 |---|---|
