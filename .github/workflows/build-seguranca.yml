@@ -44,10 +44,14 @@ jobs:
       - name: Achar o wheel para o SBOM
         id: wheel
         run: echo "caminho=$(ls dist-evidencia/crivo_ia-*.whl)" >> "$GITHUB_OUTPUT"
-      - name: "SBOM SPDX do wheel (escopo: só o wheel)"
+      - name: "Extrair o conteúdo do wheel para o SBOM (escopo: só o wheel)"
+        run: |
+          rm -rf sbom-wheel
+          python3 -m zipfile -e "${{ steps.wheel.outputs.caminho }}" sbom-wheel
+      - name: "SBOM SPDX do conteúdo do wheel (syft lê diretório; sbom-action prefixa dir:)"
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          path: file:${{ steps.wheel.outputs.caminho }}
+          path: sbom-wheel
           format: spdx-json
           output-file: sbom-wheel.spdx.json
           upload-artifact: false
