@@ -52,3 +52,11 @@ Na reprodução de 22 de dezembro de 2026, a revisão `7d6491d7aae0a1b355017d862
 A avaliação não incluiu chamadas pagas ou comparação semântica com especialistas. O custo da demo Harness² não foi medido, e a suíte de Claude permaneceu sem reprodução por depender de uma integração externa autenticada. A prova de regressão demonstra que as regras detectam as violações construídas para os casos avaliados; não estima falsos negativos para violações não representadas. O detector de PII cobre e-mail, CPF e telefone nos formatos testados, não todas as categorias de informação pessoal.
 
 Em um estudo ambiental, o Crivo pode atuar como controle auxiliar de formato e requisitos declarados em sínteses de dados públicos, enquanto a validade substantiva deve ser avaliada separadamente por protocolo humano ou referência rotulada. A pesquisa deve documentar origem e licença dos dados, critérios e avaliadores, acordo entre avaliadores, variação entre execuções e limites de uso. Não se deve interpretar a taxa de aprovação determinística como acurácia ambiental ou evidência de benefício público.
+
+## Gate de identidade do checkout Harness²
+
+`provas/harness2_local.py` recusa `HARNESS2_SRC` quando o `origin` não é o repositório fixado, o `HEAD` não é a revisão fixada ou há alterações rastreadas ou arquivos não rastreados no checkout. Esse gate não modifica o checkout upstream. O script agora executa a prova somente sob `if __name__ == "__main__"`, para que o teste possa importar o gate sem rodar a demonstração.
+
+- EVAL local, sem instalar dependências: `python3 -I tests/test_harness2_checkout.py` passou 3/3 (checkout limpo chega à importação; alteração rastreada e arquivo não rastreado são recusados). O teste usa Git temporário e substitui `PIN_REVISAO` pelo HEAD sintético, porque o SHA real não existe nesse repositório.
+- A prova positiva em checkout limpo real e a suíte pytest rodam no CI público do SHA do PR.
+- Limite: o gate cobre WIP rastreado e não rastreado do checkout indicado por `HARNESS2_SRC`. Não cobre arquivos ignorados por `.gitignore`, `.pyc`, nem integridade de objetos Git além do HEAD.
