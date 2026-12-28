@@ -25,6 +25,9 @@ classifiers = [
 urls = {Homepage = "https://lucasdoreac.github.io/crivo-ia/", Repository = "https://github.com/Lucasdoreac/crivo-ia", Issues = "https://github.com/Lucasdoreac/crivo-ia/issues"}
 dependencies = []
 
+[dependency-groups]
+dev = ["pytest>=8.3,<9"]
+
 [project.scripts]
 crivo-ia = "crivo_ia.cli:main"
 

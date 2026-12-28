@@ -93,5 +93,5 @@
    "data": "2026-12-11"
   }
  ],
- "comando": "PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_executavel.json --executar\nuv run --with pytest pytest -q"
+ "comando": "PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_executavel.json --executar\nuv sync --locked --python 3.12\nuv run --locked --python 3.12 pytest -q"
 }

@@ -1,12 +1,19 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-export UV_OFFLINE=1 UV_PYTHON_DOWNLOADS=never PYTHONDONTWRITEBYTECODE=1
-uv run --offline --with pytest pytest -q
+export PYTHONDONTWRITEBYTECODE=1
+uv sync --locked --python 3.12
+uv run --locked --python 3.12 pytest -q
 for prova in provas/*.py; do
     case "$prova" in
         */harness2_local.py)
-            PYTHONPATH="src:${HARNESS2_SRC:-/private/tmp/harness2-crivo-ia}" python3.12 "$prova" ;;
-        *) python3 "$prova" ;;
+            if [ -z "${HARNESS2_SRC:-}" ]; then
+                printf '%s\n' 'Harness²: INCONCLUSIVE (defina HARNESS2_SRC para um checkout do pin registrado).'
+                continue
+            fi
+            HARNESS2_SRC="$(cd "$HARNESS2_SRC" && pwd)"
+            export HARNESS2_SRC
+            PYTHONPATH="$HARNESS2_SRC:src${PYTHONPATH:+:$PYTHONPATH}" uv run --locked --python 3.12 python "$prova" ;;
+        *) uv run --locked --python 3.12 python "$prova" ;;
     esac
 done

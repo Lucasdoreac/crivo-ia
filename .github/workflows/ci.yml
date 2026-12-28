@@ -5,14 +5,46 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.19"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: uv run --with pytest pytest -v
-      - run: PYTHONPATH=src python3 -m crivo_ia.cli avaliar exemplos/suite_minima.json --formato markdown
+      - name: Versões do runtime
+        run: python --version && uv --version
+      - name: Provas reproduzíveis do projeto
+        run: ./provas/rodar.sh
+
+  harness2:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar Harness² no pin em diretório temporário
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$(sed -n '1p' provas/harness2-pin.txt)"
+          pin="$(sed -n '2p' provas/harness2-pin.txt)"
+          fonte="$RUNNER_TEMP/harness2-$pin"
+          git init -q "$fonte"
+          git -C "$fonte" remote add origin "$repo"
+          git -C "$fonte" fetch --depth=1 origin "$pin"
+          git -C "$fonte" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$fonte" rev-parse HEAD)" = "$pin"
+          echo "HARNESS2_SRC=$fonte" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/src:$fonte" >> "$GITHUB_ENV"
+          python --version
+      - name: Demo local determinística Harness² e 4 regressões sintéticas
+        run: python provas/harness2_local.py

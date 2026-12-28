@@ -25,9 +25,9 @@ PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_claude.json --executar
 
 Para comparar com a rodada anterior: `--formato json --saida base.json` numa rodada e `--baseline base.json` na seguinte. Sai com `2` quando algo reprova ou piora.
 
-Testes: `uv run --with pytest pytest -q` (44 testes em 11/12/2026).
+Testes: `uv sync --locked --python 3.12 && uv run --locked --python 3.12 pytest -q` (44 testes em 11/12/2026; resultado histórico).
 
-A rotina diária `./provas/rodar.sh` roda os testes e as provas sem rede. Para a prova Harness², precisa também do checkout da revisão `6868817518876de8fd170c6a8354daca273b6191` em `/private/tmp/harness2-crivo-ia`, ou de `HARNESS2_SRC` apontando para essa revisão. Consulte os [pré-requisitos e o exemplo de uso](docs/HARNESS2.md).
+A rotina `./provas/rodar.sh` sincroniza o ambiente por `uv sync --locked --python 3.12` e roda testes e provas locais sem chamadas a modelos ou serviços externos; em um host sem dependências, o uv pode baixar pacotes para o ambiente do projeto. A demo Harness² é opcional localmente: defina `HARNESS2_SRC` para um checkout de `google-research/harness2` no commit `6868817518876de8fd170c6a8354daca273b6191`. Sem a variável, essa prova é registrada como `INCONCLUSIVE`, sem bloquear as provas do Crivo. Consulte os [pré-requisitos e o exemplo de uso](docs/HARNESS2.md).
 
 ## O que confere
 
