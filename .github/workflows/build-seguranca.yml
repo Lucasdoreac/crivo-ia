@@ -1,0 +1,84 @@
+name: Build e segurança
+
+# Só prova: constrói, confere e atesta artefatos. Não publica no PyPI, não mexe em Pages, não faz merge.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build reprodutível, smoke, SBOM e proveniência
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.19"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construir duas vezes, conferir reprodutibilidade e smoke numa instalação limpa
+        run: python3 provas/build_pacote.py
+      - name: Gerar SBOM SPDX do repositório
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+      - name: Atestar proveniência do wheel e do sdist
+        uses: actions/attest@v4
+        with:
+          subject-path: dist-evidencia/crivo_ia-*
+      - name: Atestar SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: dist-evidencia/crivo_ia-*.whl
+          sbom-path: sbom.spdx.json
+      - name: Guardar evidência por 3 dias
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidencia-build-${{ github.run_id }}
+          path: |
+            dist-evidencia/
+            sbom.spdx.json
+          retention-days: 3
+          if-no-files-found: error
+
+  seguranca:
+    name: Lint, SAST, SCA e segredos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.19"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint de erros reais (ruff E9 e F, versão fixada)
+        run: uvx ruff@0.17.8 check --select E9,F src tests provas
+      - name: "SAST: bandit, severidade média ou alta bloqueia (versão fixada)"
+        run: uvx bandit@1.9.4 -q -ll -r src provas
+      - name: "SCA: pip-audit sobre o lock, sem dependências de runtime (versão fixada)"
+        run: |
+          uv export --locked --no-hashes --no-emit-project --format requirements-txt > requisitos-lock.txt
+          uvx pip-audit@2.10.1 -r requisitos-lock.txt
+      - name: Segredos no histórico do commit
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
