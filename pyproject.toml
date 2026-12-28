@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -26,7 +26,7 @@ urls = {Homepage = "https://lucasdoreac.github.io/crivo-ia/", Repository = "http
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest>=8.3,<9"]
+dev = ["pytest>=9.0.3,<10"]
 
 [project.scripts]
 crivo-ia = "crivo_ia.cli:main"
