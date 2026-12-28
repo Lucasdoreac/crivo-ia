@@ -47,7 +47,7 @@ jobs:
       - name: "SBOM SPDX do wheel (escopo: só o wheel)"
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          path: ${{ steps.wheel.outputs.caminho }}
+          path: file:${{ steps.wheel.outputs.caminho }}
           format: spdx-json
           output-file: sbom-wheel.spdx.json
           upload-artifact: false
