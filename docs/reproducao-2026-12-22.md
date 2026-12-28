@@ -1,5 +1,16 @@
 # Reprodução local — 22/12/2026
 
+## Checkpoint portátil — 28/12/2026
+
+- Base confirmada: `main` em `3ef3fa394d313719ae11035a0e49036182904371`; branch isolado `portabilidade-ci-20261228` criado dessa base. O checkout `~/gh-personal/repos/crivo-ia` no ramo `pypi` contém cinco WIPs e não foi tocado.
+- Mudanças limitadas a testes, provas, dependência de desenvolvimento, CI e documentação. A CLI de produção não mudou.
+- `pytest>=8.3,<9` está no grupo `dev`; `uv.lock` fixa `pytest 8.4.2` e suas dependências. Comando de ambiente: `uv sync --locked --python 3.12`.
+- `provas/rodar.sh` não usa cache offline nem caminho absoluto de Mac. Sem `HARNESS2_SRC`, as provas do Crivo e a CLI rodam e a prova Harness² é marcada `INCONCLUSIVE`. Com a variável, remoto e SHA são verificados antes da importação.
+- Harness²: repositório `google-research/harness2`, pin `6868817518876de8fd170c6a8354daca273b6191`; a demo usa editor determinístico, sem chamadas de modelo. O job de CI clona esse pin em `$RUNNER_TEMP` e é separado das provas do Crivo.
+- Prova nova `provas/cli_subprocess.py`: subprocesso real da CLI em diretório temporário; uma fixture sintética aprova (`exit 0`) e uma regressão injetada reprova e é identificada (`exit 2`).
+- Não executado no Mac: `pytest` não está instalado no Python 3.9.6 do sistema nem no Python 3.12.13 encontrado por uv; `.venv` do projeto não existe. Não instalei dependências por limite de espaço. CLI e prova PII foram executadas diretamente com Python 3.9.6; testes pytest e Harness² ainda não foram executados neste host. CI público Ubuntu pendente; não alegar host limpo até os jobs concluírem.
+- Limites: não mede semântica de resposta de modelo, chamadas externas, custo, serviço autenticado nem execução de Harness² em ambiente macOS. O runner padrão de repositório público foi escolhido para a prova limpa Linux.
+
 ## Identificação
 
 - Repositório: `https://github.com/Lucasdoreac/crivo-ia`

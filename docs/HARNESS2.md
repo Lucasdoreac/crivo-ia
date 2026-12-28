@@ -26,7 +26,7 @@ Por padrão, os dois critérios são entrega com texto e ausência de CPF, telef
 
 ## Repetir a prova
 
-Execute `./provas/rodar.sh` com Python 3.12, uv com pytest já em cache e o clone dessa revisão em `/private/tmp/harness2-crivo-ia`. Para uso diário com uma cópia permanente, defina `HARNESS2_SRC` com o caminho da cópia. Se o ambiente local estiver incompleto, a rotina termina com erro. Ela usa o modo sem rede do uv e o editor determinístico da demonstração oficial.
+Execute `./provas/rodar.sh` com Python 3.12 e uv. O script sincroniza o projeto por `uv sync --locked --python 3.12`; pytest vem do grupo `dev` registrado em `pyproject.toml` e `uv.lock`, sem depender de cache prévio. A prova Harness² é opcional no uso local: sem `HARNESS2_SRC`, o script imprime `INCONCLUSIVE` e executa as provas do Crivo. Para a prova integral, `HARNESS2_SRC` precisa apontar para um checkout Git de `https://github.com/google-research/harness2.git` no commit `6868817518876de8fd170c6a8354daca273b6191`. O script confere remoto e SHA antes de importar. A demo determinística usa diretórios temporários, não chama serviços de modelo e não precisa de credenciais. No CI, o checkout upstream é feito em diretório temporário do runner.
 
 Em 11/12/2026, no Mac M1, passaram 44 testes e os 9 casos da prova de dados pessoais. A prova nova chamou a entrada oficial da demonstração com `k=2`, leu 2 resumos e julgou 4 seleções pelos modos paralelo e sequencial. As 4 passaram. Ao inserir um e-mail em cada entrega escolhida, o crivo identificou a perda do critério contra cada uma das 2 bases. Os arquivos temporários são descartados.
 
