@@ -75,6 +75,12 @@
    "data": "2026-12-11"
   },
   {
+   "texto": "Build conferível (commit cbf6d0d)",
+   "estado": "provado",
+   "prova": "62 testes no CI de verificação. Wheel igual byte a byte em duas construções; no sdist, só o conteúdo dos arquivos é igual. Instalação limpa: 2 de 2 aprovadas e reprovação esperada com 1 de 2. SBOM SPDX e proveniência atestados. Artefatos retidos por 3 dias; a página do run continua.",
+   "data": "2026-12-28"
+  },
+  {
    "texto": "P95 de 138,8 ms (página antiga)",
    "estado": "falso",
    "prova": "Era um valor digitado no arquivo de exemplo, não uma medição.",
@@ -91,6 +97,16 @@
    "nome": "Código e testes",
    "url": "https://github.com/Lucasdoreac/crivo-ia",
    "data": "2026-12-11"
+  },
+  {
+   "nome": "CI de verificação (62 testes)",
+   "url": "https://github.com/Lucasdoreac/crivo-ia/actions/runs/52395995218",
+   "data": "2026-12-28"
+  },
+  {
+   "nome": "Build e segurança",
+   "url": "https://github.com/Lucasdoreac/crivo-ia/actions/runs/52395995092",
+   "data": "2026-12-28"
   }
  ],
  "comando": "PYTHONPATH=src python3 -m crivo_ia avaliar exemplos/suite_executavel.json --executar\nuv sync --locked --python 3.12\nuv run --locked --python 3.12 pytest -q"
